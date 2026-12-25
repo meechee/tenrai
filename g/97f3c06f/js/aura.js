@@ -1,0 +1,32 @@
+// Light that clings to a body: a flame drawn round it, flat on the screen the way it is on paper, and lightning that jumps from place to place
+import * as THREE from 'three'; import { make } from './gl.js'; import { lerp, rand } from './util.js';
+export const FLAME = new THREE.PlaneGeometry(2, 2);
+export const flameSet = () => ({ uFlAt: { value: new THREE.Vector3() }, uFlAx: { value: new THREE.Vector3(0, 1, 0) }, uFlL: { value: new THREE.Vector2(3, 1) }, uFlC: { value: new THREE.Vector3(1, 1, 1) }, uFlS: { value: Math.random() * 20 } });
+// uFlAx: which way it licks, uFlL: how far its tip reaches, how wide it is. Seen from the side it is a drop, seen along the way it is a burst of points
+export const flameMat = (u) => make({ local: true, blend: 'pre', depthWrite: false, side: THREE.DoubleSide, uniforms: u, vary: 'vec2 vQ; float vS', head: 'uniform vec3 uFlAt, uFlAx; uniform vec2 uFlL; uniform float uAura;',
+  vert: `vec3 V = normalize(uCam - uFlAt); vec3 a2 = uFlAx - V * dot(uFlAx, V); float s = length(a2); vec3 rf = abs(dot(uLUp, V)) < 0.95 ? uLUp : vec3(1.0, 0.0, 0.0); rf = normalize(rf - V * dot(rf, V)); vec3 ax = s > 0.04 ? a2 / s : rf, b = normalize(cross(ax, V)); vS = smoothstep(0.24, 0.66, s);
+ float sz = mix(0.74, 1.0, min(1.0, uAura)); vec2 q = vec2(position.x * 2.5 * max(1.0, uFlL.y), mix(-2.3, max(uFlL.x, 2.0) + 0.5, position.y * 0.5 + 0.5)); vQ = q; float back = min(0.6, distance(uCam, uFlAt) * 0.25); q.y *= mix(1.0, mix(0.55, 1.0, s), step(0.0, q.y) * vS); P = uFlAt - V * back + (b * q.x + ax * q.y) * sz;`,
+  fhead: `uniform vec2 uFlL; uniform vec3 uFlC; uniform float uAura, uFlS;
+float hs(float n) { return fract(sin(n * 91.7) * 43758.5453); }
+// Barbs that all point the way the flame goes: each swells slowly and breaks off short
+float lick(float v, float seed) { float i = floor(v), f = v - i; return f * f * (1.0 - smoothstep(0.84, 1.0, f)) * (0.35 + 1.1 * hs(i + seed)); }
+// One side of the flame: how far out it stands at height y. in2: the same for the edge of the white, which has points of its own
+float side(float y, float T, float sd) { return 0.50 * lick(y * 1.16 - T * 2.9, sd) + 0.25 * lick(y * 2.35 - T * 5.3, sd * 1.7) + 0.10 * lick(y * 4.6 - T * 8.0, sd * 2.3); }`,
+  frag: `float T = floor(uTime * 15.0) / 15.0 + uFlS, sd = vQ.x < 0.0 ? 3.0 : 11.0, x = abs(vQ.x), W = uFlL.y;
+ float y0 = -1.36, y1 = uFlL.x * (1.0 + 0.07 * sin(T * 37.0)), t = clamp((vQ.y - y0) / (y1 - y0), 0.0, 1.0), w = W * 1.04 * pow(clamp(t / 0.30, 0.0, 1.0), 0.46) * pow(1.0 - smoothstep(0.24, 1.0, t), 0.72);
+ float amp = smoothstep(0.02, 0.22, t) * min(W, 2.0 * w), qx = vQ.x + 0.13 * sin(vQ.y * 2.2 - T * 8.0) * t; x = abs(qx); sd = qx < 0.0 ? 3.0 : 11.0; float yy = vQ.y - 1.9 * max(x - w, 0.0) - 0.35 * x, e = w + side(yy, T, sd) * amp; float d1 = min(e - x, (vQ.y - y0) * 1.4), dn = -0.28 * side(-vQ.y * 0.9 - 0.6 * x, -T * 0.6, sd + 5.0) * amp;
+ float r = length(vQ), an = atan(vQ.x, vQ.y) / 6.28318 + 0.5, k = an * 15.0, ci = floor(k), cf = 1.0 - abs(fract(k) * 2.0 - 1.0), st = floor(uTime * 15.0); float R = W * (1.14 + (0.10 + 0.85 * hs(ci * 3.1 + st * 1.7) * hs(ci + st * 0.37)) * pow(cf, 1.6)); float d2 = R - r;
+ float d = mix(d2, d1, vS);
+ // scraps that have come loose and drift up beside it
+ float gy = vQ.y * 1.05 - T * 2.2, gi = floor(gy), h1 = hs(gi + sd), gx = x - w * 1.02 - (0.42 + 0.55 * h1) * W; vec2 sp = vec2(gx + (fract(gy) - 0.5) * 0.10, fract(gy) - 0.5) / vec2(0.055 + 0.05 * hs(gi + sd * 2.0), 0.34); float sc = (1.0 - abs(sp.x) - abs(sp.y)) * step(0.45, hs(gi * 1.7 + sd)) * vS * step(0.10, t) * step(t, 0.86); if (d < 0.0 && sc < 0.0) discard; if (d < 0.0) { float al = 0.9 * min(1.0, uAura * 1.15); o = vec4(mix(uFlC * uFlC, mix(uFlC, vec3(1.0), 0.35), step(0.35, sc)) * al, al); return; } vec3 C = uFlC, deep = C * C * vec3(1.0, 0.94, 1.0), light = mix(C, vec3(1.0), 0.24); float b1 = 0.12 * W, b2 = 0.315 * W, b3 = 0.385 * W, aa = max(fwidth(d), 0.004); vec3 c = deep; float a = 0.80;
+ c = mix(c, light, smoothstep(b1 - aa, b1 + aa, d)); a = mix(a, 0.91, smoothstep(b1 - aa, b1 + aa, d)); c = mix(c, vec3(1.0), smoothstep(b2 - aa, b2 + aa, d)); a = mix(a, 0.95, smoothstep(b2 - aa, b2 + aa, d)); float di = d + dn * vS, in3 = smoothstep(b3 - aa, b3 + aa, di);
+ float streak = step(0.60, texture2D(tNoise, vec2(vQ.x * 0.55 + uFlS, (vS > 0.5 ? vQ.y : r) * 0.10 - T * 0.55)).r); c = mix(c, light, in3); a = mix(a, 0.10 + 0.20 * streak * smoothstep(1.5, 0.35, d / W), in3); a *= min(1.0, uAura * 1.15) * smoothstep(0.0, aa, d); o = vec4(c * a, a);` });
+// A jagged line of light from a to b, new every time it is asked for
+export function jag(fx, a, b, n, wob, w, col, alpha = 1) { let x = a.x, y = a.y, z = a.z; for (let i = 1; i <= n; i++) { const t = i / n, k = i === n ? 0 : wob, X = lerp(a.x, b.x, t) + rand(-k, k), Y = lerp(a.y, b.y, t) + rand(-k, k), Z = lerp(a.z, b.z, t) + rand(-k, k); fx.beam(x, y, z, X, Y, Z, w * (1.15 - 0.6 * t), col, alpha, 0); x = X; y = Y; z = Z; } }
+const SPOTS = [['handL', 0.63, 1.02, 0.03], ['handR', -0.63, 1.02, 0.03], ['head', 0.04, 1.86, 0.02], ['foreL', 0.45, 1.20, 0.05], ['foreR', -0.45, 1.20, 0.05], ['chest', 0.18, 1.46, 0.12], ['chest', -0.18, 1.46, 0.12], ['chest', 0, 1.35, -0.16], ['spine', 0.15, 1.12, 0.10], ['spine', -0.15, 1.12, 0.10], ['shinL', 0.16, 0.45, 0.07], ['shinR', -0.16, 0.45, 0.07], ['footL', 0.13, 0.08, 0.05], ['footR', -0.13, 0.08, 0.05]], A = new THREE.Vector3(), B = new THREE.Vector3();
+// Lightning over the body. rate: how often one starts, per second
+export class Arcs {
+  constructor(f) { this.f = f; this.L = []; this.t = 0; }
+  step(dt, rate, wild) { this.t -= dt; for (let i = this.L.length - 1; i >= 0; i--) { this.L[i].t -= dt; if (this.L[i].t <= 0) this.L.splice(i, 1); } if (rate > 0 && this.t <= 0) { this.t = rand(0.4, 1.6) / rate; const a = Math.floor(Math.random() * SPOTS.length); let b = Math.floor(Math.random() * SPOTS.length); if (a === b) b = (b + 3) % SPOTS.length; this.L.push({ a, b, t: rand(0.06, 0.13), o: rand(0.05, 0.22), out: wild && Math.random() < 0.6 ? new THREE.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize().multiplyScalar(rand(0.9, 2.3)) : null }); } } // wild: some of them leap away from the body
+  draw(fx, O, col) { const r = this.f.rig; for (const q of this.L) { const a = SPOTS[q.a], b = SPOTS[q.b]; r.at(a[0], a[1] * 1.15, a[2], a[3] * 1.2, A).add(O); r.at(b[0], b[1] * 1.15, b[2], b[3] * 1.2, B).add(O); if (q.out) { B.copy(A).add(q.out); jag(fx, A, B, 6, 0.20, 0.030, col, 1); } else jag(fx, A, B, 5, q.o, 0.026, col, 1); } }
+}
