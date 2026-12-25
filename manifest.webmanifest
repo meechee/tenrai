@@ -1,0 +1,39 @@
+{
+ "id": "./",
+ "name": "Tenrai",
+ "short_name": "Tenrai",
+ "description": "An anime superhero game in the browser: fly through the city of Hoshimi, break buildings, fire the Tenraiha, and climb without a loading screen to the Moon.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "any",
+ "background_color": "#14111f",
+ "theme_color": "#14111f",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-round-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

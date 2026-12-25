@@ -1,0 +1,7 @@
+// What is remembered between visits. Everything still works if the browser refuses to keep it
+const KEY = 'tenrai.1';
+export const SET = { quality: 'auto', sens: 1, invert: false, shake: 1, calm: false, lines: 1, blur: 1, words: true, all: 0.8, music: 0.7, fps: false, size: 1, left: false, damage: 1, immortal: false };
+// The drawn hero's colours as they were mixed at first, and as they are on the drawing
+const REDONE = [['skin', '#ecb78c', '#f5b68e'], ['hairCol', '#12141d', '#0b0c13'], ['hairTip', '#2b74ee', '#3a86e8'], ['c1', '#1e4095', '#18357c'], ['c2', '#f7f8fc', '#f7f6f2'], ['c3', '#e0a930', '#caa243'], ['c4', '#f7f8fc', '#f7f6f2'], ['accent', '#c81f2a', '#ab2328'], ['embC', '#e6ad2e', '#caa243'], ['capeC', '#b8212a', '#ab2328'], ['capeI', '#6f101b', '#5e1318']];
+export function load() { let d = {}; try { d = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {} const q = d.look; if (q && q.name === 'Tenrai' && q.hair === 1 && q.pattern === 1 && q.c1 === '#2447b8' && q.c4 === '#e23a3a') d.look = null; /* the first hero, never changed: they get the new one */ if (d.look && q.name === 'Tenrai' && q.hair === 12 && q.pattern === 8) for (const [k, was, now] of REDONE) if (q[k] === was) q[k] = now; return { look: d.look || null, slots: Array.isArray(d.slots) ? d.slots.slice(0, 8) : [], set: { ...SET, ...(d.set || {}) }, story: { done: 0, ...(d.story || {}) }, best: d.best || {}, seen: d.seen || {}, stats: d.stats || {} }; }
+export function store(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch { return false; } }

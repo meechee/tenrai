@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="g/22bec5d5/">
+<title>Tenrai</title>
+<meta name="description" content="An anime superhero game in the browser: fly through the city of Hoshimi, break buildings, fire the Tenraiha, and climb without a loading screen to the Moon.">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../icon-192.png">
+<link rel="apple-touch-icon" href="../../icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tenrai">
+<meta property="og:title" content="Tenrai">
+<meta property="og:description" content="An anime superhero game in the browser: fly through the city of Hoshimi, break buildings, fire the Tenraiha, and climb without a loading screen to the Moon.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://meechee.github.io/tenrai/">
+<meta property="og:image" content="https://meechee.github.io/tenrai/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14111f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"../../lib/three-0.187.0/three.module.js"}}</script>
+<link rel="modulepreload" href="../../lib/three-0.187.0/three.module.js">
+<link rel="modulepreload" href="../../lib/three-0.187.0/three.core.js">
+<link rel="preload" as="image" href="img/hero.png" crossorigin>
+<link rel="preload" as="image" href="img/cape.png" crossorigin>
+<link rel="modulepreload" href="js/acts.js">
+<link rel="modulepreload" href="js/aura.js">
+<link rel="modulepreload" href="js/blast.js">
+<link rel="modulepreload" href="js/body.js">
+<link rel="modulepreload" href="js/break.js">
+<link rel="modulepreload" href="js/camera.js">
+<link rel="modulepreload" href="js/cape.js">
+<link rel="modulepreload" href="js/cast.js">
+<link rel="modulepreload" href="js/city.js">
+<link rel="modulepreload" href="js/clash.js">
+<link rel="modulepreload" href="js/clayman.js">
+<link rel="modulepreload" href="js/face.js">
+<link rel="modulepreload" href="js/feel.js">
+<link rel="modulepreload" href="js/fighter.js">
+<link rel="modulepreload" href="js/flesh.js">
+<link rel="modulepreload" href="js/foes.js">
+<link rel="modulepreload" href="js/fx.js">
+<link rel="modulepreload" href="js/game.js">
+<link rel="modulepreload" href="js/gl.js">
+<link rel="modulepreload" href="js/globe.js">
+<link rel="modulepreload" href="js/governor.js">
+<link rel="modulepreload" href="js/ground.js">
+<link rel="modulepreload" href="js/hair.js">
+<link rel="modulepreload" href="js/home.js">
+<link rel="modulepreload" href="js/hud.js">
+<link rel="modulepreload" href="js/inkmap.js">
+<link rel="modulepreload" href="js/input.js">
+<link rel="modulepreload" href="js/ki.js">
+<link rel="modulepreload" href="js/kit.js">
+<link rel="modulepreload" href="js/look.js">
+<link rel="modulepreload" href="js/luna.js">
+<link rel="modulepreload" href="js/lunalook.js">
+<link rel="modulepreload" href="js/lunaplan.js">
+<link rel="modulepreload" href="js/machines.js">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/model.js">
+<link rel="modulepreload" href="js/motion.js">
+<link rel="modulepreload" href="js/noise.js">
+<link rel="modulepreload" href="js/orbit.js">
+<link rel="modulepreload" href="js/plan.js">
+<link rel="modulepreload" href="js/play.js">
+<link rel="modulepreload" href="js/portrait.js">
+<link rel="modulepreload" href="js/post.js">
+<link rel="modulepreload" href="js/powers.js">
+<link rel="modulepreload" href="js/props.js">
+<link rel="modulepreload" href="js/raiko.js">
+<link rel="modulepreload" href="js/relics.js">
+<link rel="modulepreload" href="js/rig.js">
+<link rel="modulepreload" href="js/rival.js">
+<link rel="modulepreload" href="js/run.js">
+<link rel="modulepreload" href="js/save.js">
+<link rel="modulepreload" href="js/sdf.js">
+<link rel="modulepreload" href="js/sky.js">
+<link rel="modulepreload" href="js/sound.js">
+<link rel="modulepreload" href="js/stage.js">
+<link rel="modulepreload" href="js/storm.js">
+<link rel="modulepreload" href="js/story.js">
+<link rel="modulepreload" href="js/street.js">
+<link rel="modulepreload" href="js/things.js">
+<link rel="modulepreload" href="js/thumbs.js">
+<link rel="modulepreload" href="js/titan.js">
+<link rel="modulepreload" href="js/trials.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/util.js">
+<link rel="modulepreload" href="js/vanish.js">
+<link rel="modulepreload" href="js/view.js">
+<link rel="modulepreload" href="js/world.js">
+</head>
+<body>
+<canvas id="view"></canvas>
+<canvas id="ink"></canvas>
+<div id="safe"></div>
+<div id="hud" hidden></div>
+<div id="ui"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="boot"><div class="mark" aria-hidden="true">天雷</div><h1>Tenrai</h1><p>Raising the city</p><div class="bar"><i></i></div></div>
+<script type="module" src="js/main.js"></script>
+<script>
+// Keeps the game on the device, so that it starts without a network
+if ('serviceWorker' in navigator && window.top === window) addEventListener('load', () => navigator.serviceWorker.register(new URL('../../sw.js', document.baseURI), { scope: new URL('../../', document.baseURI) }).then(() => navigator.serviceWorker.ready).then((r) => { const fonts = performance.getEntriesByType('resource').map((e) => e.name).filter((u) => u.startsWith('https://fonts.')); r.active.postMessage(fonts); }).catch((e) => console.warn(e.message)));
+</script>
+</body>
+</html>
