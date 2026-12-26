@@ -1,5 +1,5 @@
 // The hands that build: what they point at, what would stand there, and putting it there piece by piece. Every step can be taken back
-import * as THREE from 'three'; import { make } from './gl.js'; import { bodies, SQ } from './world.js'; import { STAND } from './fighter.js'; import { DUG, WATER, OF, GLASS, show, hide, ghosts } from './blocks.js'; import { LOW, HIGH, WIDE, MOST, PLACES } from './site.js'; import { PIECES } from './pieces.js'; import { clamp, rand } from './util.js';
+import * as THREE from 'three'; import { make } from './gl.js'; import { bodies, SQ } from './world.js'; import { STAND } from './fighter.js'; import { DUG, WATER, OF, GLASS, show, hide, ghosts } from './blocks.js'; import { LOW, HIGH, WIDE, MOST, PLACES } from './site.js'; import { PIECES } from './pieces.js'; import { clamp, rand } from './util.js'; import { page } from './page.js';
 const V = new THREE.Vector3(), W = new THREE.Vector3(), A = new THREE.Vector3(), D = new THREE.Vector3(), M2 = new THREE.Matrix4(), R = {}, H = {}, AX = ['x', 'y', 'z'], KEEP = 40, LAKE = 12000, id = (i, j, k) => ((i + 512) * 1024 + j + 512) * 1024 + k + 512;
 // What can be put down. n: from, to and at first, what + and - change; w: what that number means
 export const SHAPES = { block: { name: 'Block', n: [1, 8, 1] }, wall: { name: 'Walls', n: [1, 40, 3], w: 'high' }, box: { name: 'Solid', n: [1, 40, 1], w: 'high' } }; for (const k in PIECES) { const P = PIECES[k]; SHAPES[k] = { name: P.name, piece: P, n: P.floors || [0, P.sizes.length - 1, 1], sizes: P.sizes, w: P.floors ? P.word || 'floors' : '' }; }
@@ -113,7 +113,7 @@ export class Hands {
     this.hit = this.find(o, d, this.far); if (T?.tap) { const [x, y] = T.tap; T.tap = null; const r = this.through(x, y); this.press(this.find(g.eye.p, r, this.far + 6, false)); this.stroke = null; } if (p1 || d1) { this.stroke = null; this.press(this.hit); } else if (this.stroke && (this.stroke.dig ? dig : put)) this.hold(this.hit, dt, o, d); else this.stroke = null; h.idle = 0;
   }
   // The way from the eye through a place on the glass
-  through(x, y) { const g = this.g, e = g.eye, t = Math.tan(g.view.cam.fov * Math.PI / 360); return new THREE.Vector3((x / innerWidth * 2 - 1) * t * g.view.cam.aspect, (1 - y / innerHeight * 2) * t, -1).normalize().applyQuaternion(e.out); }
+  through(x, y) { const g = this.g, e = g.eye, t = Math.tan(g.view.cam.fov * Math.PI / 360); return new THREE.Vector3((x / page.w * 2 - 1) * t * g.view.cam.aspect, (1 - y / page.h * 2) * t, -1).normalize().applyQuaternion(e.out); }
   pickTool(t) { if (this.tool === t) return; this.tool = t; this.corner = null; this.b.ui.stale = true; }
   pick(m) { this.mat = m; if (m === WATER) this.tool = 'put'; else this.mine = m !== SHAPES[this.shape].piece?.mat; this.tool = 'put'; this.corner = null; this.b.ui.stale = true; }
   form(k) { this.shape = k; this.corner = null; this.spin = 0; this.tool = 'put'; if (this.mat === WATER) this.mat = 6; this.mine = false; this.b.ui.stale = true; }

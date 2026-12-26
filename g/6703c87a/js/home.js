@@ -1,10 +1,10 @@
 // The game as an app on a phone's Home Screen, and taking what you did along to another phone, computer or address
-const IPHONE = /iPhone/.test(navigator.userAgent), is = (m) => matchMedia(`(display-mode: ${m})`).matches, KEPT = ['tenrai.1', 'tenrai.build'], SIGN = 'TENRAI-';
-const framed = () => { try { return window.top !== window; } catch { return true; } }, app = () => navigator.standalone === true || is('standalone') || is('fullscreen');
+import { page, framed, app } from './page.js';
+const IPHONE = /iPhone/.test(navigator.userAgent), KEPT = ['tenrai.1', 'tenrai.build'], SIGN = 'TENRAI-';
 // An app that iOS 27 starts while the phone lies on its side lacks the strip that the clock takes when it is upright.
 // Turning it upright and back once gives the strip back: https://bugs.webkit.org/show_bug.cgi?id=336512
 const short = () => innerWidth > innerHeight && Math.min(screen.width, screen.height) - innerHeight >= 40;
-const advice = () => !IPHONE || framed() ? '' : app() ? short() ? 'Turn the phone upright and back once, then the game fills the whole screen' : '' : 'Whole screen: Share, then Add to Home Screen';
+const advice = () => !IPHONE || framed ? '' : !app() ? 'Whole screen: Share, then Add to Home Screen' : page.lost ? 'Turn the phone the other way round, then the game fills the whole screen' : short() ? 'Turn the phone upright and back once, then the game fills the whole screen' : '';
 
 // Everything this device remembers, as one line of text
 const flow = async (bytes, s) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(s)).arrayBuffer());

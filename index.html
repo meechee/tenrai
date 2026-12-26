@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<base href="g/14ad9c14/">
+<base href="g/6703c87a/">
 <title>Tenrai</title>
 <meta name="description" content="An anime superhero game in the browser: fly through the city of Hoshimi, break buildings, fire the Tenraiha, and climb without a loading screen to the Moon.">
 <link rel="manifest" href="../../manifest.webmanifest">
@@ -11,6 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tenrai">
+<script>if (/iPhone/.test(navigator.userAgent) && Math.min(screen.width, screen.height) === 466) document.head.insertAdjacentHTML('beforeend', '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">');</script><!-- the iPhone Duo only: without this iOS takes a strip off the top of the app after a visit to another one. It is read when the icon is made -->
 <meta property="og:title" content="Tenrai">
 <meta property="og:description" content="An anime superhero game in the browser: fly through the city of Hoshimi, break buildings, fire the Tenraiha, and climb without a loading screen to the Moon.">
 <meta property="og:type" content="website">
@@ -69,6 +70,7 @@
 <link rel="modulepreload" href="js/motion.js">
 <link rel="modulepreload" href="js/noise.js">
 <link rel="modulepreload" href="js/orbit.js">
+<link rel="modulepreload" href="js/page.js">
 <link rel="modulepreload" href="js/pieces.js">
 <link rel="modulepreload" href="js/plan.js">
 <link rel="modulepreload" href="js/play.js">
